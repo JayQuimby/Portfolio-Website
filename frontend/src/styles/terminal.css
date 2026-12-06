@@ -1,0 +1,507 @@
+/* Terminal window chrome */
+.terminal-window {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  width: 100%;
+  background: var(--bg);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Title bar */
+.terminal-titlebar {
+  flex-shrink: 0;
+  height: 36px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  gap: 8px;
+  user-select: none;
+}
+
+.titlebar-dots {
+  display: flex;
+  gap: 6px;
+}
+
+.titlebar-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+.titlebar-dot.red    { background: #ff5f57; }
+.titlebar-dot.yellow { background: #febc2e; }
+.titlebar-dot.green  { background: #28c840; }
+
+.titlebar-label {
+  flex: 1;
+  text-align: center;
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  letter-spacing: 0.05em;
+}
+
+/* Scroll body */
+.terminal-body {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 16px 0 8px;
+  scroll-behavior: smooth;
+}
+
+.terminal-body::-webkit-scrollbar { width: 4px; }
+.terminal-body::-webkit-scrollbar-thumb { background: var(--primary-faint); }
+
+/* Content width */
+.terminal-content {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+@media (max-width: 600px) {
+  .terminal-content { padding: 0 12px; }
+  html { font-size: 12px; }
+}
+
+/* Individual terminal lines */
+.t-line {
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+  min-height: 1.6em;
+}
+
+.t-line.primary { color: var(--primary); text-shadow: var(--glow-subtle); }
+.t-line.dim     { color: var(--text-dim); }
+.t-line.text    { color: var(--text); }
+.t-line.error   { color: #ff4444; }
+.t-line.success { color: var(--primary); }
+.t-line.warning { color: #ffaa00; }
+.t-line.blank   { height: 0.8em; }
+.t-line.separator { color: var(--primary-faint); }
+
+/* Prompt line */
+.prompt-line {
+  display: flex;
+  align-items: baseline;
+  gap: 0;
+  line-height: 1.6;
+  margin-top: 4px;
+}
+
+.prompt-user   { color: var(--prompt-user); text-shadow: var(--glow-subtle); }
+.prompt-at     { color: var(--text-dim); }
+.prompt-host   { color: var(--prompt-host); }
+.prompt-colon  { color: var(--text-dim); }
+.prompt-path   { color: var(--prompt-path); }
+.prompt-dollar { color: var(--prompt-dollar); margin-right: 8px; }
+.prompt-cmd    { color: var(--text); }
+
+/* Box drawing section headers */
+.section-box {
+  color: var(--text);
+  margin: 4px 0;
+}
+
+.section-box-border { color: var(--primary-dim); }
+.section-box-key    { color: var(--primary-dim); }
+.section-box-value  { color: var(--text); }
+.section-box-tag    { color: var(--text-dim); background: var(--primary-faint);
+                       padding: 1px 5px; border-radius: 2px; font-size: 0.8em; }
+.section-box-link   { color: var(--primary); text-shadow: var(--glow-subtle); }
+.section-box-bullet { color: var(--primary); }
+
+/* Blinking cursor */
+.cursor {
+  display: inline-block;
+  width: 0.55em;
+  height: 1.1em;
+  background: var(--cursor);
+  vertical-align: text-bottom;
+  margin-left: 1px;
+  box-shadow: var(--glow-subtle);
+}
+
+.cursor.blink {
+  animation: blink 1.1s step-end infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0; }
+}
+
+/* Command input area */
+.input-area {
+  flex-shrink: 0;
+  border-top: 1px solid rgba(255,255,255,0.05);
+  background: var(--bg);
+  padding: 8px 0;
+}
+
+.input-row {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+}
+
+.input-field {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text);
+  font-family: inherit;
+  font-size: inherit;
+  caret-color: var(--cursor);
+  line-height: 1.6;
+  padding: 0;
+}
+
+.input-field::placeholder { color: var(--text-dim); opacity: 0.5; }
+
+@media (max-width: 600px) {
+  .input-row { padding: 0 12px; }
+}
+
+/* Nav rail */
+.nav-rail {
+  position: fixed;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 50;
+}
+
+.nav-pip {
+  width: 3px;
+  height: 20px;
+  border-radius: 2px;
+  background: var(--primary-faint);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: none;
+  padding: 0;
+  position: relative;
+}
+
+.nav-pip:hover,
+.nav-pip.active {
+  background: var(--primary);
+  box-shadow: var(--glow-subtle);
+  height: 28px;
+}
+
+.nav-pip-label {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  white-space: nowrap;
+  font-size: 0.65rem;
+  color: var(--text-dim);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.nav-pip:hover .nav-pip-label,
+.nav-pip.active .nav-pip-label {
+  opacity: 1;
+  color: var(--primary);
+}
+
+@media (max-width: 600px) {
+  .nav-rail { display: none; }
+}
+
+/* Matrix rain canvas */
+.matrix-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  pointer-events: none;
+}
+
+/* Special command outputs */
+.access-granted {
+  color: var(--primary);
+  text-shadow: var(--glow);
+  font-size: 1.1em;
+  letter-spacing: 0.05em;
+}
+
+.neofetch-container {
+  display: flex;
+  gap: 2rem;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.neofetch-ascii {
+  color: var(--primary);
+  text-shadow: var(--glow-subtle);
+  white-space: pre;
+  line-height: 1.3;
+  flex-shrink: 0;
+}
+
+.neofetch-info { flex: 1; }
+.neofetch-key { color: var(--primary); }
+.neofetch-val { color: var(--text); }
+
+/* Help table */
+.help-row {
+  display: flex;
+  gap: 0;
+}
+.help-cmd  { color: var(--primary); min-width: 22ch; }
+.help-desc { color: var(--text-dim); }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   HTOP VIEW
+   ═══════════════════════════════════════════════════════════════════════════ */
+.htop-view {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 8px 16px;
+  font-size: 0.85rem;
+  outline: none;
+  overflow-y: auto;
+}
+
+.htop-header {
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--primary-faint);
+  padding-bottom: 6px;
+  margin-bottom: 4px;
+}
+
+.htop-bar-row {
+  display: flex;
+  align-items: center;
+  line-height: 1.5;
+  white-space: pre;
+}
+
+.htop-bar-label {
+  color: var(--primary);
+  min-width: 5ch;
+}
+
+.htop-bar-bracket {
+  color: var(--text-dim);
+}
+
+.htop-bar-pct {
+  color: var(--text-dim);
+  margin-left: 4px;
+  min-width: 12ch;
+}
+
+.htop-summary {
+  color: var(--text-dim);
+  line-height: 1.8;
+  font-size: 0.8rem;
+}
+
+.htop-table {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.htop-table-header {
+  color: var(--bg);
+  background: var(--primary);
+  padding: 2px 4px;
+  white-space: pre;
+  font-weight: 600;
+  position: sticky;
+  top: 0;
+}
+
+.htop-table-row {
+  white-space: pre;
+  line-height: 1.5;
+  color: var(--text);
+  padding: 0 4px;
+}
+
+.htop-table-row.running {
+  color: var(--primary);
+}
+
+.htop-footer {
+  flex-shrink: 0;
+  border-top: 1px solid var(--primary-faint);
+  padding-top: 4px;
+  margin-top: 4px;
+  color: var(--text-dim);
+  font-size: 0.8rem;
+  white-space: nowrap;
+  overflow-x: auto;
+}
+
+.htop-fkey {
+  color: var(--bg);
+  background: var(--primary);
+  padding: 0 3px;
+  margin-right: 1px;
+  font-weight: 600;
+}
+
+.htop-quit-hint {
+  color: var(--text-dim);
+  font-size: 0.75rem;
+}
+
+.htop-mobile-exit {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .htop-view { font-size: 0.65rem; padding: 4px 8px; }
+  .htop-mobile-exit {
+    display: block;
+    position: fixed;
+    bottom: 16px;
+    right: 16px;
+    background: var(--primary);
+    color: var(--bg);
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+    z-index: 100;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   VIM EDITOR
+   ═══════════════════════════════════════════════════════════════════════════ */
+.vim-editor {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  outline: none;
+  background: var(--bg);
+}
+
+.vim-content {
+  flex: 1;
+  overflow: hidden;
+  padding: 0;
+}
+
+.vim-line {
+  display: flex;
+  line-height: 1.5;
+  min-height: 1.5em;
+}
+
+.vim-line.cursor-line {
+  background: rgba(255,255,255,0.03);
+}
+
+.vim-linenum {
+  color: var(--text-dim);
+  min-width: 6ch;
+  text-align: right;
+  padding-right: 1ch;
+  user-select: none;
+  flex-shrink: 0;
+  border-right: 1px solid var(--primary-faint);
+  margin-right: 1ch;
+}
+
+.vim-linetext {
+  color: var(--text);
+  white-space: pre;
+  flex: 1;
+}
+
+.vim-cursor {
+  background: var(--cursor);
+  color: var(--bg);
+}
+
+.vim-statusbar {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: space-between;
+  background: var(--primary-faint);
+  color: var(--text);
+  padding: 2px 8px;
+  font-weight: 600;
+}
+
+.vim-filename { color: var(--text); }
+.vim-position { color: var(--text-dim); }
+
+.vim-modeline {
+  flex-shrink: 0;
+  height: 1.6em;
+  padding: 0 8px;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+}
+
+.vim-insert-indicator {
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.vim-status-msg {
+  color: #ff4444;
+}
+
+.vim-cmd-cursor {
+  animation: blink 1.1s step-end infinite;
+}
+
+.vim-mobile-exit {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .vim-editor { font-size: 0.75rem; }
+  .vim-mobile-exit {
+    display: block;
+    position: fixed;
+    bottom: 16px;
+    right: 16px;
+    background: var(--primary);
+    color: var(--bg);
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+    z-index: 100;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   CODE LINE SYNTAX HIGHLIGHTING
+   ═══════════════════════════════════════════════════════════════════════════ */
+.code-keyword { color: var(--primary); }
+.code-string  { color: #ce9178; }
+.code-comment { color: var(--text-dim); font-style: italic; }
+.code-number  { color: #b5cea8; }

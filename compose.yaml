@@ -1,0 +1,31 @@
+# Deployed by Komodo on host quimbits.
+# Traefik routes info.quimbits.com -> http://portfolio:8000 (via the external "edge" network).
+services:
+  portfolio:
+    build: .
+    image: portfolio:local
+    container_name: portfolio
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 192m
+    cpus: 1.0
+    environment:
+      TZ: America/New_York
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/about', timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - edge
+
+networks:
+  edge:
+    external: true
