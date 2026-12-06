@@ -1,0 +1,116 @@
+:root, [data-theme="green"] {
+  --primary: #00ff41;
+  --primary-dim: #00aa2a;
+  --primary-faint: #004f14;
+  --bg: #0a0a0a;
+  --bg-surface: #0f0f0f;
+  --text: #c8ffd4;
+  --text-dim: rgba(200, 255, 212, 0.45);
+  --cursor: #00ff41;
+  --glow: 0 0 8px #00ff41, 0 0 20px rgba(0,255,65,0.3);
+  --glow-subtle: 0 0 6px rgba(0,255,65,0.4);
+  --prompt-user: #00ff41;
+  --prompt-host: #00ccff;
+  --prompt-path: #ffffff;
+  --prompt-dollar: rgba(255,255,255,0.6);
+}
+[data-theme="amber"] {
+  --primary: #ffb000;
+  --primary-dim: #cc8800;
+  --primary-faint: #664400;
+  --bg: #0a0800;
+  --bg-surface: #0f0c00;
+  --text: #fff0cc;
+  --text-dim: rgba(255,240,204,0.45);
+  --cursor: #ffb000;
+  --glow: 0 0 8px #ffb000, 0 0 20px rgba(255,176,0,0.3);
+  --glow-subtle: 0 0 6px rgba(255,176,0,0.4);
+  --prompt-user: #ffb000;
+  --prompt-host: #ff6644;
+  --prompt-path: #ffffff;
+  --prompt-dollar: rgba(255,255,255,0.6);
+}
+[data-theme="cyan"] {
+  --primary: #00ffff;
+  --primary-dim: #00aaaa;
+  --primary-faint: #004444;
+  --bg: #00080a;
+  --bg-surface: #000e12;
+  --text: #ccffff;
+  --text-dim: rgba(204,255,255,0.45);
+  --cursor: #00ffff;
+  --glow: 0 0 8px #00ffff, 0 0 20px rgba(0,255,255,0.3);
+  --glow-subtle: 0 0 6px rgba(0,255,255,0.4);
+  --prompt-user: #00ffff;
+  --prompt-host: #aa00ff;
+  --prompt-path: #ffffff;
+  --prompt-dollar: rgba(255,255,255,0.6);
+}
+[data-theme="red"] {
+  --primary: #ff3366;
+  --primary-dim: #cc1144;
+  --primary-faint: #550022;
+  --bg: #0a0005;
+  --bg-surface: #0f0008;
+  --text: #ffc8d4;
+  --text-dim: rgba(255,200,212,0.45);
+  --cursor: #ff3366;
+  --glow: 0 0 8px #ff3366, 0 0 20px rgba(255,51,102,0.3);
+  --glow-subtle: 0 0 6px rgba(255,51,102,0.4);
+  --prompt-user: #ff3366;
+  --prompt-host: #ff8800;
+  --prompt-path: #ffffff;
+  --prompt-dollar: rgba(255,255,255,0.6);
+}
+[data-theme="white"] {
+  --primary: #e8e8e8;
+  --primary-dim: #aaaaaa;
+  --primary-faint: #444444;
+  --bg: #0d0d0d;
+  --bg-surface: #141414;
+  --text: #e8e8e8;
+  --text-dim: rgba(232,232,232,0.5);
+  --cursor: #e8e8e8;
+  --glow: none;
+  --glow-subtle: none;
+  --prompt-user: #88ff88;
+  --prompt-host: #88ccff;
+  --prompt-path: #ffffff;
+  --prompt-dollar: rgba(255,255,255,0.6);
+}
+
+/* CRT / Phosphor theme — green palette with heavy effects */
+[data-theme="crt"] {
+  --primary: #33ff66;
+  --primary-dim: #22cc44;
+  --primary-faint: #115522;
+  --bg: #020a02;
+  --bg-surface: #040e04;
+  --text: #aaffbb;
+  --text-dim: rgba(170, 255, 187, 0.4);
+  --cursor: #33ff66;
+  --glow: 0 0 10px #33ff66, 0 0 30px rgba(51,255,102,0.5), 0 0 60px rgba(51,255,102,0.2);
+  --glow-subtle: 0 0 8px rgba(51,255,102,0.6), 0 0 16px rgba(51,255,102,0.3);
+  --prompt-user: #33ff66;
+  --prompt-host: #33ff66;
+  --prompt-path: #aaffbb;
+  --prompt-dollar: rgba(170, 255, 187, 0.7);
+}
+
+/* God mode — aggressive neon red */
+[data-theme="god"] {
+  --primary: #ff0040;
+  --primary-dim: #cc0033;
+  --primary-faint: #660019;
+  --bg: #0a0002;
+  --bg-surface: #120004;
+  --text: #ffccdd;
+  --text-dim: rgba(255, 204, 221, 0.5);
+  --cursor: #ff0040;
+  --glow: 0 0 12px #ff0040, 0 0 30px rgba(255,0,64,0.5), 0 0 60px rgba(255,0,64,0.2);
+  --glow-subtle: 0 0 8px rgba(255,0,64,0.6), 0 0 20px rgba(255,0,64,0.3);
+  --prompt-user: #ff0040;
+  --prompt-host: #ff4444;
+  --prompt-path: #ffffff;
+  --prompt-dollar: rgba(255,100,100,0.8);
+}

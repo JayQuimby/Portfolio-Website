@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jack Quimby</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+    <link rel="apple-touch-icon" sizes="180x180" href="/static/favicon/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/static/favicon/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/static/favicon/favicon-16x16.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="/static/favicon/android-chrome-192x192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="/static/favicon/android-chrome-512x512.png">
+    <link rel="manifest" href="/static/favicon/site.webmanifest">
+
+    <style>
+        /* --- VARIABLES & RESET --- */
+        :root {
+            --accent: #4facfe;
+            --accent-glow: rgba(79, 172, 254, 0.6);
+            --bg-dark: #050505;
+            --text-main: #ffffff;
+            --text-muted: #94a3b8;
+            --glass-bg: rgba(10, 10, 12, 0.65);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --font-main: 'Inter', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: var(--bg-dark);
+            color: var(--text-main);
+            font-family: var(--font-main);
+            overflow-x: hidden;
+            overflow-y: auto; /* Keep scroll for Lenis */
+        }
+
+        /* --- CANVAS --- */
+        #canvas-container {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100vh;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* --- UI OVERLAY --- */
+        #ui-layer {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 10;
+            pointer-events: none;
+            padding-left: 8vw;
+            display: flex;
+            align-items: center;
+        }
+
+        /* --- NAVIGATION --- */
+        #nav-menu {
+            position: fixed;
+            top: 50%; right: 50px;
+            transform: translateY(-50%);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            align-items: flex-end;
+        }
+
+        .nav-dot {
+            width: 10px; height: 10px;
+            background: rgba(255,255,255,0.5);
+            border-color: #000;
+            border-radius: 50%;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            box-shadow: 0px 0px 5px 5px #00000055;
+        }
+
+        .nav-dot::after {
+            content: '';
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 18px; height: 18px;
+            border: 1px solid transparent;
+            border-radius: 50%;
+            transition: all 0.4s ease;
+        }
+
+        .nav-dot:hover::after { border-color: rgba(255,255,255,0.3); }
+        
+        .nav-dot.active { background: var(--accent); box-shadow: 0 0 15px var(--accent-glow); transform: scale(1.2); }
+        .nav-dot.active::after { border-color: var(--accent); width: 24px; height: 24px; }
+
+        /* Tooltip */
+        .nav-dot::before {
+            content: attr(data-label);
+            position: absolute;
+            right: 35px; top: 50%;
+            transform: translateY(-50%) translateX(10px);
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--accent);
+            opacity: 0;
+            white-space: nowrap;
+            pointer-events: none;
+            transition: all 0.3s ease;
+        }
+
+        .nav-dot:hover::before { 
+            opacity: 1; 
+            transform: translateY(-50%) translateX(0); 
+            background: #000;
+        }
+
+        /* --- CONTENT CARD --- */
+        .content-card {
+            pointer-events: auto;
+            width: 600px;
+            max-height: 80vh;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-left: 3px solid var(--accent);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border-radius: 12px;
+            padding: 3rem;
+            opacity: 0;
+            transform: translateX(-50px) scale(0.95);
+            transition: opacity 0.6s ease, transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+
+        .content-card.visible {
+            opacity: 1;
+            transform: translateX(0) scale(1);
+        }
+
+        /* Scrollbar */
+        .content-card::-webkit-scrollbar { width: 4px; }
+        .content-card::-webkit-scrollbar-track { background: rgba(255,255,255,0.02); }
+        .content-card::-webkit-scrollbar-thumb { background: #333; border-radius: 2px; }
+        .content-card::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+        /* Typography */
+        h1.section-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            letter-spacing: -0.02em;
+            background: linear-gradient(120deg, #fff, var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            position: relative;
+            display: inline-block;
+        }
+        
+        h1.section-title::after {
+            content: ''; position: absolute; bottom: -10px; left: 0;
+            width: 40px; height: 2px; background: var(--accent);
+        }
+
+        .item-card {
+            margin-bottom: 2.5rem;
+            position: relative;
+            padding-left: 1.5rem;
+            border-left: 1px solid rgba(255,255,255,0.1);
+            transition: border-color 0.3s;
+        }
+
+        .item-card:hover { border-left-color: var(--accent); }
+
+        .item-header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 10px; margin-bottom: 0.5rem; }
+        .item-title { font-size: 1.25rem; font-weight: 600; color: #fff; }
+        .item-date { font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted); background: rgba(255,255,255,0.05); padding: 2px 6px; border-radius: 4px; }
+        
+        .item-subtitle { font-family: var(--font-mono); font-size: 0.85rem; color: var(--accent); margin-bottom: 0.75rem; display: block; }
+        
+        .item-desc, .item-list li {
+            font-size: 0.95rem;
+            line-height: 1.7;
+            color: #cbd5e1;
+        }
+        
+        .item-list { list-style: none; margin-top: 0.5rem; }
+        .item-list li { margin-bottom: 0.5rem; padding-left: 1.2rem; position: relative; }
+        .item-list li::before {
+            content: '>';
+            position: absolute; left: 0; top: 0;
+            color: var(--accent);
+            font-family: var(--font-mono);
+            font-size: 0.8em;
+        }
+
+        .pill {
+            display: inline-block;
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            border: 1px solid rgba(79, 172, 254, 0.3);
+            color: var(--accent);
+            padding: 4px 10px;
+            border-radius: 20px;
+            margin-right: 5px;
+            margin-top: 5px;
+            transition: all 0.3s;
+        }
+        .pill:hover { background: rgba(79, 172, 254, 0.1); border-color: var(--accent); }
+
+        /* Stagger Animation Classes */
+        .stagger-el { opacity: 0; transform: translateY(10px); transition: opacity 0.5s ease, transform 0.5s ease; }
+        .stagger-el.show { opacity: 1; transform: translateY(0); }
+
+        /* --- LOADING SCREEN --- */
+        .loading-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #000; z-index: 9999;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            transition: opacity 1.2s ease, visibility 1.2s;
+        }
+        .loading-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+        .loading-bar-container { width: 200px; height: 2px; background: #222; margin-top: 20px; position: relative; overflow: hidden; }
+        .loading-bar {
+            position: absolute; top: 0; left: 0; height: 100%; width: 0%;
+            background: var(--accent);
+            box-shadow: 0 0 10px var(--accent);
+            transition: width 0.3s ease;
+        }
+        .loading-text {
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            letter-spacing: 3px;
+            color: #666;
+            text-transform: uppercase;
+        }
+
+        /* --- SCROLL SPACER --- */
+        #scroll-spacer { height: 900vh; width: 1px; }
+
+        /* Hide labels on mobile after click */
+        @media (max-width: 900px) {
+            #ui-layer {
+                padding-left: 5vw;
+                padding-right: 5vw;
+            }
+            
+            .content-card {
+                width: 90vw;
+                max-height: 90vh;
+                padding: 2rem 1.5rem;
+                padding-right: 2.5rem;
+                font-size: 0.8rem;
+            }
+            
+            h1.section-title { font-size: 1.8rem; }
+            .item-title { font-size: 1.1rem; }
+            .item-desc, .item-list li { font-size: 0.9rem; }
+            #nav-menu { right: 2.3rem; gap: 1.7rem; }
+            .nav-dot { width: 8px; height: 8px; }
+            .nav-dot.active { transform: scale(1.1); }
+            .nav-dot::before { display: none; }
+        }
+        @media (hover: none) and (pointer: coarse) {
+            .nav-dot {
+                width: 12px;
+                height: 12px;
+            }
+            
+            .nav-dot::after {
+                width: 30px;
+                height: 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-text">System Initialization</div>
+        <div class="loading-bar-container">
+            <div class="loading-bar" id="progressBar"></div>
+        </div>
+    </div>
+
+    <div id="canvas-container"></div>
+
+    <div id="ui-layer">
+        <div id="dynamic-content" class="content-card"></div>
+    </div>
+
+    <nav id="nav-menu">
+        <div class="nav-dot" data-label="Profile" data-target="0"></div>
+        <div class="nav-dot" data-label="Education" data-target="1"></div>
+        <div class="nav-dot" data-label="Experience" data-target="2"></div>
+        <div class="nav-dot" data-label="Projects" data-target="3"></div>
+        <div class="nav-dot" data-label="Hobbies" data-target="4"></div>
+        <div class="nav-dot" data-label="Contact" data-target="5"></div>
+    </nav>
+
+    <div id="scroll-spacer"></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@1.0.29/bundled/lenis.js"></script>
+    <script defer src="https://umamilytics.quimbits.com/script.js" data-website-id="62242a0a-1af7-46c4-8d64-8ff19f6f0892"></script>
+    <script id="vertexShader" type="x-shader/x-vertex">
+        varying vec3 vNormal;
+        void main() {
+            vNormal = normalize(normalMatrix * normal);
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+    </script>
+
+    <script id="fragmentShader" type="x-shader/x-fragment">
+        varying vec3 vNormal;
+        uniform vec3 glowColor;
+        uniform float bias;
+        uniform float power;
+        uniform float scale;
+        
+        void main() {
+            float intensity = pow(bias + scale * dot(vNormal, vec3(0, 0, 1.0)), power);
+            gl_FragColor = vec4(glowColor, intensity);
+        }
+    </script>
+
+    <script>
+        // -----------------------------------------------------------------------------
+        // ASSETS & CONFIG
+        // -----------------------------------------------------------------------------
+        const ASSETS = {
+            textures: {
+                sun: '{{ url_for("static", filename="sun.jpg") }}',
+                earth: '{{ url_for("static", filename="earth.jpg") }}',
+                mars: '{{ url_for("static", filename="mars.jpg") }}',
+                jupiter: '{{ url_for("static", filename="jupiter.jpg") }}',
+                neptune: '{{ url_for("static", filename="neptune.jpg") }}', 
+                moon: '{{ url_for("static", filename="moon.jpg") }}'
+            }
+        };
+
+        let PORTFOLIO_DATA = null;
+        
+        // Configuration for planets along the path
+        const WORLD_CONFIG = [
+            { id: 'about', type: 'earth', size: 6, dist: 80, color: 0x4facfe },
+            { id: 'education', type: 'mars', size: 5, dist: 140, color: 0xff6b6b },
+            { id: 'experience', type: 'jupiter', size: 10, dist: 220, color: 0xd4a373 },
+            { id: 'projects', type: 'neptune', size: 8, dist: 300, color: 0x4834d4 }, 
+            { id: 'hobbies', type: 'moon', size: 4, dist: 360, color: 0xf1f2f6 }
+        ];
+
+        // -----------------------------------------------------------------------------
+        // CORE APPLICATION
+        // -----------------------------------------------------------------------------
+        const app = {
+            scene: null,
+            camera: null,
+            renderer: null,
+            curve: null,
+            lenis: null,
+            objects: { planets: [], sun: null, stars: null, glowRings: [] },
+            state: { progress: 0, currentSection: -1, targetLookAt: new THREE.Vector3() },
+            
+            init: async function() {
+                await this.loadData();
+                this.setupThree();
+                this.setupWorld();
+                this.setupScroll();
+                this.setupUI();
+                this.animate();
+            },
+
+            loadData: async function() {
+                try {
+                    const res = await fetch('/api/all');
+                    const json = await res.json();
+                    PORTFOLIO_DATA = json.success ? json.data : this.getFallbackData();
+                } catch (e) {
+                    console.warn("API Failed, using fallback");
+                    PORTFOLIO_DATA = this.getFallbackData();
+                }
+            },
+
+            getFallbackData: () => ({
+                About_Me: "Data unavailable. Please check backend.", 
+                Education: [], Professional_Experience: [], Personal_Projects: [], Hobbies: [], contact: []
+            }),
+
+            setupThree: function() {
+                // Renderer
+                this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+                this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+                this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+                this.renderer.outputEncoding = THREE.sRGBEncoding;
+                document.getElementById('canvas-container').appendChild(this.renderer.domElement);
+
+                // Scene
+                this.scene = new THREE.Scene();
+                this.scene.fog = new THREE.FogExp2(0x050505, 0.0015);
+
+                // Camera
+                this.camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 2000);
+                
+                // Global Lights
+                const ambient = new THREE.AmbientLight(0x404040, 0.5); // Soft fill
+                this.scene.add(ambient);
+
+                window.addEventListener('resize', () => this.onResize());
+            },
+
+            setupWorld: function() {
+                const loadingManager = new THREE.LoadingManager();
+                const texLoader = new THREE.TextureLoader(loadingManager);
+                
+                loadingManager.onProgress = (url, itemsLoaded, itemsTotal) => {
+                    const bar = document.getElementById('progressBar');
+                    bar.style.width = (itemsLoaded / itemsTotal * 100) + '%';
+                };
+
+                loadingManager.onLoad = () => {
+                    setTimeout(() => document.getElementById('loadingScreen').classList.add('hidden'), 500);
+                };
+
+                // --- SUN ---
+                const sunGeo = new THREE.SphereGeometry(35, 64, 64);
+                const sunMat = new THREE.MeshBasicMaterial({ 
+                    map: texLoader.load(ASSETS.textures.sun),
+                    color: 0xffddaa 
+                });
+                this.objects.sun = new THREE.Mesh(sunGeo, sunMat);
+                this.scene.add(this.objects.sun);
+
+                // Sun Glow (Sprite Stack for corona effect)
+                const spriteMat = new THREE.SpriteMaterial({
+                    map: this.createGlowTexture(),
+                    color: 0xffaa00,
+                    transparent: true,
+                    blending: THREE.AdditiveBlending,
+                    opacity: 0.6
+                });
+                const glow1 = new THREE.Sprite(spriteMat);
+                glow1.scale.set(120, 120, 1);
+                this.objects.sun.add(glow1);
+
+                const glow2 = new THREE.Sprite(spriteMat.clone());
+                glow2.material.color.setHex(0xff4400);
+                glow2.scale.set(180, 180, 1);
+                glow2.material.opacity = 0.3;
+                this.objects.sun.add(glow2);
+
+                // Sun Light
+                const sunLight = new THREE.PointLight(0xffffff, 2, 600);
+                this.scene.add(sunLight);
+
+                // --- PLANETS ---
+                const orbitPoints = [];
+                
+                WORLD_CONFIG.forEach((cfg, i) => {
+                    if (cfg.type === 'none') return; // Skip dummy anchor for now
+
+                    const angle = (i * 1.1) + 0.3; // Spiral layout
+                    const x = Math.cos(angle) * cfg.dist;
+                    const z = Math.sin(angle) * cfg.dist;
+                    const position = new THREE.Vector3(x, 0, z);
+
+                    const group = new THREE.Group();
+                    group.position.copy(position);
+
+                    // Texture
+                    let texUrl = ASSETS.textures.earth; // Default
+                    if(ASSETS.textures[cfg.type]) texUrl = ASSETS.textures[cfg.type];
+
+                    // 1. Base Planet
+                    const geo = new THREE.SphereGeometry(cfg.size, 64, 64);
+                    const mat = new THREE.MeshStandardMaterial({
+                        map: texLoader.load(texUrl),
+                        roughness: 0.8,
+                        metalness: 0.1
+                    });
+                    const mesh = new THREE.Mesh(geo, mat);
+                    group.add(mesh);
+
+                    // 2. Atmosphere Glow (Fresnel Shader)
+                    const glowGeo = new THREE.SphereGeometry(cfg.size + 0.2, 64, 64);
+                    const glowMat = new THREE.ShaderMaterial({
+                        uniforms: { 
+                            "bias": { value: 0.1 },
+                            "power": { value: 4.0 },
+                            "scale": { value: 2.0 },
+                            "glowColor": { value: new THREE.Color(cfg.color) }
+                        },
+                        vertexShader: document.getElementById('vertexShader').textContent,
+                        fragmentShader: document.getElementById('fragmentShader').textContent,
+                        side: THREE.BackSide,
+                        blending: THREE.AdditiveBlending,
+                        transparent: true
+                    });
+                    const atmosphere = new THREE.Mesh(glowGeo, glowMat);
+                    group.add(atmosphere);
+
+                    // 3. Orbit Ring Visualization
+                    const orbitGeo = new THREE.RingGeometry(cfg.dist - 0.1, cfg.dist + 0.1, 128);
+                    const orbitMat = new THREE.MeshBasicMaterial({
+                        color: 0xffffff,
+                        opacity: 0.03,
+                        transparent: true,
+                        side: THREE.DoubleSide
+                    });
+                    const orbitRing = new THREE.Mesh(orbitGeo, orbitMat);
+                    orbitRing.rotation.x = Math.PI / 2;
+                    this.scene.add(orbitRing);
+
+                    this.scene.add(group);
+                    this.objects.planets.push({ mesh, group, atmosphere });
+
+                    // Calculate Camera Docking Position (Offset from planet)
+                    const dockPos = new THREE.Vector3(x - (cfg.size*8), 10, z + (cfg.size));
+                    orbitPoints.push(dockPos);
+                });
+
+                // --- CAMERA PATH ---
+                const pathPoints = [
+                    new THREE.Vector3(100, 25, -35), // Start close to sun
+                    ...orbitPoints,
+                    new THREE.Vector3(-10, 10, -110) // Look at the sun
+                ];
+                this.curve = new THREE.CatmullRomCurve3(pathPoints);
+                this.curve.tension = 0.5;
+
+                // --- STARFIELD ---
+                this.createStarfield();
+            },
+
+            createStarfield: function() {
+                const geometry = new THREE.BufferGeometry();
+                const count = 8000;
+                const positions = new Float32Array(count * 3);
+                const sizes = new Float32Array(count);
+                
+                for(let i = 0; i < count; i++) {
+                    positions[i * 3] = (Math.random() - 0.5) * 2000;
+                    positions[i * 3 + 1] = (Math.random() - 0.5) * 1000;
+                    positions[i * 3 + 2] = (Math.random() - 0.5) * 2000;
+                    sizes[i] = Math.random() * 1.5;
+                }
+
+                geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+                geometry.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
+
+                const material = new THREE.PointsMaterial({
+                    color: 0xffffff,
+                    size: 1,
+                    sizeAttenuation: true,
+                    transparent: true,
+                    opacity: 0.8
+                });
+
+                this.objects.stars = new THREE.Points(geometry, material);
+                this.scene.add(this.objects.stars);
+            },
+
+            createGlowTexture: function() {
+                const canvas = document.createElement('canvas');
+                canvas.width = 64; canvas.height = 64;
+                const ctx = canvas.getContext('2d');
+                const grad = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+                grad.addColorStop(0, 'rgba(255, 255, 255, 1)');
+                grad.addColorStop(0.4, 'rgba(255, 255, 255, 0.2)');
+                grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, 64, 64);
+                return new THREE.CanvasTexture(canvas);
+            },
+
+            setupScroll: function() {
+                this.lenis = new Lenis({ duration: 2, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)) });
+                
+                gsap.registerPlugin(ScrollTrigger);
+                
+                ScrollTrigger.create({
+                    trigger: "#scroll-spacer",
+                    start: "top top",
+                    end: "bottom bottom",
+                    scrub: 1, // Smooth scrubbing
+                    onUpdate: (self) => {
+                        this.state.progress = self.progress;
+                    }
+                });
+
+                // Connect Lenis to RAF
+                const updateLenis = (time) => {
+                    this.lenis.raf(time);
+                    requestAnimationFrame(updateLenis);
+                };
+                requestAnimationFrame(updateLenis);
+            },
+
+            setupUI: function() {
+                const dots = document.querySelectorAll('.nav-dot');
+                // These stops correspond roughly to where the planets are on the curve
+                // Adjusted manually for the specific layout
+                const STOPS = [0.0, 0.15, 0.23, 0.55, 0.85, 0.95];
+                
+                // Detect if mobile/touch device
+                const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) 
+                                || (window.matchMedia("(max-width: 900px)").matches);
+                const scrollDuration = isMobile ? 3 : 7; // Faster on mobile
+
+                dots.forEach((dot, idx) => {
+                    dot.addEventListener('click', () => {
+                        const totalHeight = document.getElementById('scroll-spacer').offsetHeight - window.innerHeight;
+                        this.lenis.scrollTo(totalHeight * STOPS[idx], { duration: scrollDuration });
+                    });
+                });
+            },
+
+            renderUI: function(index) {
+                if (index === this.state.currentSection) return;
+                this.state.currentSection = index;
+
+                const container = document.getElementById('dynamic-content');
+                const dots = document.querySelectorAll('.nav-dot');
+
+                // UI Feedback
+                dots.forEach((d, i) => d.classList.toggle('active', i === index));
+                
+                if (index === -1) {
+                    container.classList.remove('visible');
+                    return;
+                }
+
+                // Generate HTML with staggered animations
+                let html = '';
+                
+                // Helper for Stagger
+                const stagger = (content, delayClass = '') => `<div class="stagger-el ${delayClass}">${content}</div>`;
+
+                switch(index) {
+                    case 0: // Background
+                        const userName = (PORTFOLIO_DATA.contact || []).find(c => c.name === 'Name')?.value || 'User';
+                        html += stagger(`<h1 class="section-title">${userName}</h1>`);
+                        html += stagger(`<div class="item-desc">${(PORTFOLIO_DATA.About_Me || '').replace(/\n/g, '<br><br>')}</div>`);
+                        break;
+
+                    case 1: // Education
+                        html += stagger(`<h1 class="section-title">Education</h1>`);
+                        (PORTFOLIO_DATA.Education || []).forEach(e => {
+                            html += stagger(`
+                                <div class="item-card">
+                                    <div class="item-header">
+                                        <div class="item-title">${e.institution}</div>
+                                        <div class="item-date">${e.start_date} - ${e.end_date}</div>
+                                    </div>
+                                    <span class="item-subtitle">${e.degree} in ${e.field_of_study}</span>
+                                </div>
+                            `);
+                        });
+                        break;
+
+                    case 2: // Experience
+                        html += stagger(`<h1 class="section-title">Experience</h1>`);
+                        (PORTFOLIO_DATA.Professional_Experience || []).forEach(e => {
+                            html += stagger(`
+                                <div class="item-card">
+                                    <div class="item-header">
+                                        <div class="item-title">${e.title}</div>
+                                        <div class="item-date">${e.start_date} - ${e.end_date}</div>
+                                    </div>
+                                    <span class="item-subtitle">${e.company} &bull; ${e.location}</span>
+                                    <ul class="item-list">
+                                        ${(e.responsibilities || []).map(r => `<li>${r}</li>`).join('')}
+                                    </ul>
+                                </div>
+                            `);
+                        });
+                        break;
+
+                    case 3: // Projects
+                        html += stagger(`<h1 class="section-title">Projects</h1>`);
+                        (PORTFOLIO_DATA.Personal_Projects || []).forEach(p => {
+                            html += stagger(`
+                                <div class="item-card">
+                                    <div class="item-title">${p.name}</div>
+                                    <div class="item-desc" style="margin: 10px 0;">${p.description}</div>
+                                    ${p.repository ? `<a href="${p.repository}" target="_blank" class="pill">SOURCE CODE</a>` : ''}
+                                    ${p.live_demo ? `<a href="${p.live_demo}" target="_blank" class="pill">LIVE DEMO</a>` : ''}
+                                </div>
+                            `);
+                        });
+                        break;
+                    
+                    case 4: // Hobbies
+                        html += stagger(`<h1 class="section-title">Hobbies</h1>`);
+                        (PORTFOLIO_DATA.Hobbies || []).forEach(h => {
+                            html += stagger(`
+                                <div class="item-card">
+                                    <div class="item-title">${h.name}</div>
+                                    <div class="item-desc">${h.description}</div>
+                                </div>
+                            `);
+                        });
+                        break;
+                    
+                    case 5: // Contact
+                        html += stagger(`<h1 class="section-title">Contact</h1>`);
+                        (PORTFOLIO_DATA.contact || []).forEach(c => {
+                            const isLink = c.value && c.value.startsWith('https://');
+                            let displayValue;
+                            
+                            if (isLink) {
+                                // Extract just the domain name (e.g., "github.com" from "https://github.com/username")
+                                const url = new URL(c.value);
+                                const shortDisplay = url.hostname.replace('www.', '');
+                                displayValue = `<a href="${c.value}" target="_blank" style="color: var(--accent); text-decoration: underline;">${shortDisplay}</a>`;
+                            } else {
+                                displayValue = c.value;
+                            }
+                            
+                            html += stagger(`
+                                <div class="item-card">
+                                    <div class="item-title">${c.name}</div>
+                                    <div class="item-desc" style="font-family: var(--font-mono); color: var(--accent);">${displayValue}</div>
+                                </div>
+                            `);
+                        });
+                        break;
+                }
+
+                // Swap Content
+                container.classList.remove('visible');
+                setTimeout(() => {
+                    container.innerHTML = html;
+                    container.classList.add('visible');
+                    
+                    // Trigger stagger animations
+                    const elements = container.querySelectorAll('.stagger-el');
+                    elements.forEach((el, i) => {
+                        setTimeout(() => el.classList.add('show'), i * 100 + 100);
+                    });
+                }, 400);
+            },
+
+            animate: function() {
+                requestAnimationFrame(() => this.animate());
+
+                const time = Date.now() * 0.0005;
+
+                // 1. Rotations
+                if (this.objects.sun) {
+                    this.objects.sun.rotation.y = time * 0.05;
+                    // Pulse effect for sun glow
+                    const scale = 1 + Math.sin(time * 2) * 0.02;
+                    this.objects.sun.children[0].scale.set(120 * scale, 120 * scale, 1);
+                }
+                
+                this.objects.planets.forEach((obj, i) => {
+                    obj.mesh.rotation.y = time * (0.2 + (i * 0.05));
+                });
+
+                if (this.objects.stars) this.objects.stars.rotation.y = time * 0.02;
+
+                // 2. Camera Movement
+                const p = this.state.progress;
+                const position = this.curve.getPointAt(p);
+                this.camera.position.copy(position);
+
+                // 3. Camera LookAt Logic (Smoothed)
+                const tangent = this.curve.getTangentAt(Math.min(p + 0.005, 0.99)).normalize();
+                
+                // Determine where to look
+                let targetLook = new THREE.Vector3().copy(position).add(tangent); // Default: Look forward
+                let sectionIndex = -1;
+
+                // Check distance to planets to see if we should focus on one
+                for (let i = 0; i < this.objects.planets.length; i++) {
+                    const planetPos = this.objects.planets[i].group.position;
+                    const dist = this.camera.position.distanceTo(planetPos);
+                    
+                    // Docking range
+                    if (dist < 90) {
+                        targetLook.copy(planetPos);
+                        sectionIndex = i;
+                        break;
+                    }
+                }
+
+                // Special case: If we're in deep space (past all planets), show contact
+                if (sectionIndex === -1 && p > 0.9) {
+                    sectionIndex = 5; // Contact section
+                } 
+                // Smoothly interpolate camera rotation (Quaternion Slerp)
+                // Create a dummy matrix to extract the "look at" rotation
+                const dummyMat = new THREE.Matrix4();
+                dummyMat.lookAt(this.camera.position, targetLook, new THREE.Vector3(0, 1, 0));
+                const targetQuaternion = new THREE.Quaternion().setFromRotationMatrix(dummyMat);
+                
+                this.camera.quaternion.slerp(targetQuaternion, 0.015); // 0.04 = smoothing factor
+                
+                if (sectionIndex !== this.state.currentSection) {
+                    // If we are entering a section or leaving (sectionIndex -1)
+                    // Add a small delay/buffer logic if needed, or just update
+                    this.renderUI(sectionIndex);
+                }
+
+                this.renderer.render(this.scene, this.camera);
+            },
+
+            onResize: function() {
+                this.camera.aspect = window.innerWidth / window.innerHeight;
+                this.camera.updateProjectionMatrix();
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+            }
+        };
+
+        // Launch
+        app.init();
+
+        document.getElementById('dynamic-content').addEventListener('wheel', function(e) {
+            const card = this;
+            const isScrollable = card.scrollHeight > card.clientHeight;
+            
+            if (isScrollable) {
+                // Check if we're at the top or bottom
+                const atTop = card.scrollTop === 0;
+                const atBottom = card.scrollTop + card.clientHeight >= card.scrollHeight - 1;
+                
+                // Prevent page scroll only if we're scrolling within bounds
+                if ((e.deltaY < 0 && !atTop) || (e.deltaY > 0 && !atBottom)) {
+                    e.stopPropagation();
+                }
+            }
+        }, { passive: false });
+
+    </script>
+</body>
+</html>

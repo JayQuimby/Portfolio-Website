@@ -1,0 +1,78 @@
+.nav-rail {
+  position: fixed;
+  right: 24px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  z-index: 10;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 4px 0;
+  flex-direction: row-reverse;
+  transition: opacity 0.2s;
+}
+
+.nav-item:hover {
+  opacity: 1;
+}
+
+.nav-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.18);
+  border: 1px solid rgba(255,255,255,0.12);
+  transition: all 0.3s ease;
+  flex-shrink: 0;
+}
+
+.nav-item.active .nav-dot {
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+  width: 9px;
+  height: 9px;
+}
+
+.nav-label {
+  font-size: 0.6rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.25);
+  transition: color 0.3s ease;
+  white-space: nowrap;
+}
+
+.nav-item.active .nav-label {
+  color: rgba(255,255,255,0.65);
+}
+
+.nav-item:hover .nav-label {
+  color: rgba(255,255,255,0.5);
+}
+
+@media (max-width: 768px) {
+  .nav-rail {
+    right: auto;
+    left: 50%;
+    transform: translateX(-50%);
+    top: 16px;
+    flex-direction: row;
+    gap: 14px;
+  }
+  .nav-label {
+    display: none;
+  }
+  .nav-item {
+    flex-direction: column;
+  }
+}

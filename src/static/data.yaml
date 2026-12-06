@@ -1,0 +1,150 @@
+profile:
+  About_Me: >
+    I am a passionate software engineer with a love for building scalable,
+    user‑centric solutions. With over three years of professional experience in
+    full‑stack development and 9+ years experience programming,  I thrive in 
+    fast‑paced, collaborative environments where I can blend clean code practices 
+    with innovative problem solving.
+
+    Outside of coding, I enjoy exploring the outdoors snowboarding and hiking 
+    I am constantly learning new technologies and staying up‑to‑date with 
+    industry trends to deliver impactful products.
+
+    My goal is to continue growing as a technical leader, contributing to open‑source
+    projects, and creating software that simplifies everyday challenges for users.
+  
+  Education:
+    - institution: "Auburn University"
+      degree: "Bachelor of Science"
+      field_of_study: "Computer Science"
+      start_date: "2019-09"
+      end_date: "2022-05"
+      gpa: "3.4"
+      coursework:
+        - "Data Structures"
+        - "Algorithms"
+        - "Operating Systems"
+        - "Statistics"
+        - "Artificial Intelligence"
+        - "Machine Learning"
+        - "Evolutionary Algorithms"
+      extracurriculars:
+        - "Arificial Intelligence club member"
+        - "Ethical hacking club member"
+        - "Rec Softball & Voleyball"
+
+  Professional_Experience:
+    - company: "PNC Bank"
+      title: "Technology Engineer"
+      location: "Pittsburgh, PA"
+      start_date: "2024-06"          # YYYY-MM
+      end_date: "Present"            # YYYY-MM or "Present"
+      responsibilities:
+        - "Development, Deployment and Monitoring of Machine Learning models."
+        - "Data Analysis and visualization for Big Data using Spark and SQL."
+        - "Developing and maintaining websites for job and process monitoring."
+      achievements:
+        - "Authored a library currently used for generating model repository code as well as model execution."
+        - "Optimized multiple web applications in Javascript and Python"
+        - "Delivered models combined worth over $25MM in value from cost savings and revenue generation."
+        - "Created standardized procedures for Machine learning model pipeline."
+        - "Created open source pachage for automating creation of slurm jobs and tracking execution."
+      technologies:
+        - "Javascript"
+        - "Openshift"
+        - "Slurm"
+        - "Flask"
+        - "Docker"
+        - "Python"
+        - "Spark"
+
+    - company: "Delloite"
+      title: "Applied AI Analyst"
+      location: "Mclean, VA"
+      start_date: "2022-11"
+      end_date: "2023-11"
+      responsibilities:
+        - "Worked with top GenAI company to assist with model data and training processes."
+        - "Created several use cases for top 5 tech company's legal division on using GenAI."
+        - "Automated Spreadsheet management and data categorization utilizing GenAI."
+      achievements:
+        - "Achieved highest performance rating within 3 months of client project."
+        - "Consistently achieved goals and given extra responsibilities."
+        - "Delivered value on contracts worth over $10MM in total."
+      tools:
+        - "Python"
+        - "Pandas"
+        - "ChatGPT"
+        - "Claude"
+
+  Hobbies:
+    # List personal interests or activities that demonstrate soft skills
+    - name: "snowboarding"
+      description: "I love to take a weekend break on the mountains in PA, I also tend to go to Colorado or Utah once a year for some nice powder."
+    - name: "Travel"
+      description: "Visited 15 countries; interested in cultural exchange and language learning. My favorite forien country is Spain."
+
+  Personal_Projects:
+    # One entry per significant personal project
+    - name: "Quimbits.com"
+      description: "A hand-built home server serving all my web applications and services, including this site."
+      start_date: "2024-09"
+      end_date: "present"
+      role: "Lead Developer"
+      responsibilities:
+        - "Building and maintainging bare metal hardware."
+        - "Administration of operating system and services"
+        - "Designer for web application and services"
+      achievements:
+        - "Successfully deployed multiple public and private web applications"
+        - "Hosted interactive webapps that help my community and friends"
+        - "Learned about core technologies of the internet"
+        - "Implemented scalable deployment architechture"
+      technologies:
+        - "Debian"
+        - "Docker"
+        - "Python"
+        - "Javascript"
+        - "PostgreSQL"
+        - "SQLite"
+      live_demo: "https://info.quimbits.com"
+
+    - name: "Gallery Planner Tool"
+      description: "Open source free to use tool to help users plan out their space."
+      start_date: "2025-03"
+      end_date: "present"
+      role: "Lead Developer"
+      responsibilities:
+        - "Created application from the ground up using React"
+        - "Maintaining and updating fucntionality"
+      achievements:
+        - "Worked with friends to create a helpful tool that is usable and useful"
+        - "Deployed and hosted application on the interned"
+      technologies:
+        - "Docker"
+        - "Python"
+        - "React"
+      live_demo: "https://gallery.quimbits.com/"
+
+    - name: "Ellipsium Industries Website"
+      description: "Multi user website utilized to visualize and analize stock investments and portfolio trends."
+      start_date: "2024-03"
+      end_date: "Current"
+      role: "Lead-Solo Developer"
+      technologies:
+        - "Javascript"
+        - "Flask"
+        - "SQLite"
+      repository: "https://github.com/JayQuimby?tab=repositories"
+
+  contact:
+    - name: Name
+      value: Jack Quimby
+    - name: Email
+      value: Jack.quimby54@gmail.com
+    - name: Phone
+      value: +1 (703)-403-2634
+    - name: LinkedIn
+      value: https://www.linkedin.com/in/jack-quimby-46b63a202/
+    - name: Github
+      value: https://github.com/JayQuimby

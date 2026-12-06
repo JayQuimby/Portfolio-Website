@@ -1,0 +1,182 @@
+@import './variables.css';
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&display=swap');
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 14px;
+  height: 100%;
+}
+
+body {
+  font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+  background: var(--bg);
+  color: var(--text);
+  height: 100%;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+::selection {
+  background: var(--primary);
+  color: var(--bg);
+}
+
+/* Scanline overlay */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0,0,0,0.03) 2px,
+    rgba(0,0,0,0.03) 4px
+  );
+  pointer-events: none;
+  z-index: 9999;
+}
+
+a {
+  color: var(--primary);
+  text-decoration: none;
+}
+a:hover {
+  text-shadow: var(--glow-subtle);
+  text-decoration: underline;
+}
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--primary-faint); border-radius: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   CRT THEME EFFECTS
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Heavier scanlines for CRT */
+[data-theme="crt"] body::after {
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 1px,
+    rgba(0,0,0,0.08) 1px,
+    rgba(0,0,0,0.08) 3px
+  );
+}
+
+/* Phosphor text bloom */
+[data-theme="crt"] .t-line,
+[data-theme="crt"] .prompt-line,
+[data-theme="crt"] .input-field {
+  text-shadow:
+    0 0 3px currentColor,
+    0 0 8px currentColor,
+    0 0 16px rgba(51,255,102,0.15);
+}
+
+/* Screen curvature */
+[data-theme="crt"] .terminal-window {
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow:
+    inset 0 0 80px rgba(0,0,0,0.4),
+    0 0 30px rgba(51,255,102,0.05);
+}
+
+/* CRT vignette */
+[data-theme="crt"] .terminal-body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 60%,
+    rgba(0,0,0,0.5) 100%
+  );
+  pointer-events: none;
+  z-index: 100;
+}
+
+/* Subtle flicker */
+[data-theme="crt"] .terminal-body {
+  animation: crt-flicker 8s infinite;
+}
+
+@keyframes crt-flicker {
+  0%, 100% { opacity: 1; }
+  3% { opacity: 0.97; }
+  6% { opacity: 1; }
+  9% { opacity: 0.98; }
+  12% { opacity: 1; }
+  50% { opacity: 1; }
+  51% { opacity: 0.96; }
+  52% { opacity: 1; }
+  75% { opacity: 1; }
+  76% { opacity: 0.98; }
+  77% { opacity: 1; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   GLITCH ANIMATION (Konami code trigger)
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.glitch-active {
+  animation: glitch 0.15s ease-in-out 4;
+}
+
+@keyframes glitch {
+  0% {
+    transform: translate(0);
+    filter: none;
+  }
+  20% {
+    transform: translate(-3px, 2px);
+    filter: hue-rotate(90deg);
+    text-shadow: 3px 0 #ff0040, -3px 0 #00ffff;
+  }
+  40% {
+    transform: translate(3px, -1px);
+    filter: hue-rotate(180deg);
+    text-shadow: -2px 0 #ff0040, 2px 0 #00ffff;
+  }
+  60% {
+    transform: translate(-2px, -2px);
+    filter: hue-rotate(270deg);
+    clip-path: inset(20% 0 30% 0);
+  }
+  80% {
+    transform: translate(2px, 1px);
+    filter: hue-rotate(360deg);
+    clip-path: inset(50% 0 10% 0);
+  }
+  100% {
+    transform: translate(0);
+    filter: none;
+    clip-path: none;
+  }
+}
+
+/* God mode extra glow on all text */
+[data-theme="god"] .t-line.primary,
+[data-theme="god"] .t-line.success {
+  text-shadow:
+    0 0 6px #ff0040,
+    0 0 15px rgba(255,0,64,0.4),
+    0 0 30px rgba(255,0,64,0.15);
+}
