@@ -1,4 +1,3 @@
-flask
-pyyaml
-flask-cors
-gunicorn==21.2.0
+flask==3.1.3
+pyyaml==6.0.4
+gunicorn==27.0.1

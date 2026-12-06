@@ -1,0 +1,10 @@
+*
+!frontend/package.json
+!frontend/package-lock.json
+!frontend/index.html
+!frontend/vite.config.js
+!frontend/src/**
+!src/**
+!requirements.txt
+**/__pycache__
+**/*.pyc

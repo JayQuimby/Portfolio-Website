@@ -17,11 +17,11 @@ cd src && python app.py          # http://localhost:5000
 # Frontend dev server (proxies /api to Flask)
 cd frontend && npm run dev       # http://localhost:5173
 
-# Production (Docker, multi-stage build)
-docker compose up --build        # http://localhost:54088
+# Production (Docker, multi-stage build; needs external "edge" network)
+docker compose up --build        # no published ports; Traefik routes to portfolio:8000
 ```
 
-The Docker container runs on an external network called `quimbnet` and exposes port `54088`.
+The container runs on the external `edge` network, listens on port 8000 (not published), as non-root with a read-only rootfs. See compose.yaml.
 
 ## Architecture
 
@@ -32,7 +32,7 @@ The Docker container runs on an external network called `quimbnet` and exposes p
   - All endpoints read from `src/static/data.yaml` via PyYAML with `@lru_cache` (singleton)
   - Response shape: `{ success: bool, data: {...} }`
 - `src/static/data.yaml` — **Single source of truth** for all portfolio content
-- `requirements.txt` — flask, pyyaml, flask-cors, gunicorn==21.2.0
+- `requirements.txt` — pinned flask, pyyaml, gunicorn (flask-cors removed; SPA is same-origin)
 
 ### Frontend (React + Vite)
 Located in `frontend/`. Built with `npm run build`; output goes to `frontend/dist/`, which Docker copies to `src/static/dist/`.
