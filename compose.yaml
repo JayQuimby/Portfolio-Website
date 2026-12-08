@@ -13,7 +13,7 @@ services:
       - ALL
     security_opt:
       - no-new-privileges:true
-    mem_limit: 192m
+    mem_limit: 128m
     cpus: 1.0
     environment:
       TZ: America/New_York
